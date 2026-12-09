@@ -41,7 +41,7 @@ try:
     # Vercel's Python runtime loads this file directly (adds its own directory
     # to sys.path), so a flat import resolves the sibling module.
     from garmin_auth import (
-        verify_user, get_client_for_user, save_connection, mark_synced,
+        verify_user, _pgrest, get_client_for_user, save_connection, mark_synced,
         disconnect as disconnect_connection, get_connection, NeedsReauth,
     )
     from models import Seg, Block, StrengthExercise, Workout, WeekPayload, CoachChatBody
@@ -49,7 +49,7 @@ except ImportError:
     # Local `uvicorn api.index:app` (documented above) loads this as the
     # api.index submodule of a package instead - needs the relative form.
     from .garmin_auth import (
-        verify_user, get_client_for_user, save_connection, mark_synced,
+        verify_user, _pgrest, get_client_for_user, save_connection, mark_synced,
         disconnect as disconnect_connection, get_connection, NeedsReauth,
     )
     from .models import Seg, Block, StrengthExercise, Workout, WeekPayload, CoachChatBody
@@ -268,6 +268,14 @@ def build_workout(w: Workout):
 @app.get("/")
 def health():
     return {"status": "ok", "service": "maslul-garmin"}
+
+@app.get("/keepalive")
+def keepalive():
+    """Hit daily by the Vercel cron in vercel.json. A tiny real query keeps the
+    free-tier Supabase project from auto-pausing after a week without traffic
+    (that pause took the whole app down in Dec 2026). Returns no data."""
+    r = _pgrest("GET", "garmin_connections?select=user_id&limit=1")
+    return {"status": "ok" if r.status_code == 200 else "error", "db": r.status_code}
 
 # ---------- Garmin connection management (per user) ----------
 
