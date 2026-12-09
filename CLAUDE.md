@@ -315,6 +315,19 @@ already right.
   also feed `buildPayload()`'s JSON sent to Garmin, which must stay
   unescaped; only escape at each place the value gets rendered as HTML.
 
+## Supabase keepalive and deploy note (2026-12)
+
+The free-tier Supabase project auto-pauses after about a week without traffic,
+which takes the whole app down (happened 2026-12-09). `server/api/keepalive.py`
+is a standalone Vercel function, hit daily at 03:00 UTC by the cron in
+`server/vercel.json`, that runs one tiny PostgREST query to keep it awake.
+`GET /keepalive` returns `{"status":"ok","db":200}` when healthy.
+
+The Vercel projects are NOT git-connected: a push to GitHub does not deploy.
+Deploy with `deploy.bat`, or from a Claude session via the Vercel MCP
+`create_deployment` (files referenced by SHA1 for unchanged ones). See
+`MASLUL-HISTORY.md` for the project timeline and open items.
+
 ## Roadmap (in order)
 
 1. DONE - backend deployed to Vercel.

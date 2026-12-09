@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/keepalive", "destination": "/api/keepalive" },
     { "source": "/(.*)", "destination": "/api/index" }
   ],
   "crons": [
